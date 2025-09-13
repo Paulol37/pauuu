@@ -1,4 +1,5 @@
 import Employee from "../models/Employee.js";
+import mongoose from "mongoose";
 
 // Get all
 const getEmployees = async (req, res) => {
@@ -46,12 +47,18 @@ const updateEmployee = async (req, res) => {
 // Delete
 const deleteEmployee = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid employee ID format" });
+    }
+
     const employee = await Employee.findByIdAndDelete(req.params.id);
     if (!employee) return res.status(404).json({ message: "Employee not found" });
+
     res.json({ message: "Employee removed" });
   } catch (error) {
+    console.error("❌ Delete Employee Error:", error);
     res.status(500).json({ message: error.message });
   }
-}
+};
 
 export { getEmployees, getEmployeeById, createEmployee, updateEmployee, deleteEmployee };
